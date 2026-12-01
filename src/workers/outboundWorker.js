@@ -35,7 +35,9 @@ async function sendOne(job) {
   try {
     const providerId = job.metadata?.template
       ? await whatsappService.sendTemplate(job.wa_id, job.metadata.template, { staffAlert: Boolean(job.metadata.staff_alert) }) // staff alerts
-      : await whatsappService.sendText(job.wa_id, job.text, {
+      : job.metadata?.image
+        ? await whatsappService.sendImage(job.wa_id, job.metadata.image)
+        : await whatsappService.sendText(job.wa_id, job.text, {
         buttons: job.metadata?.buttons, location: job.metadata?.location, catalog: job.metadata?.catalog
       });
     await outboundRepository.markSent(job.id, providerId);
@@ -46,7 +48,8 @@ async function sendOne(job) {
       await outboundRepository.markFailed(job.id, err.message, false);
       return;
     }
-    const retryable = isRetryable(err);
+    // A picture sent before a reply is never retried: a pending retry would hold back the reply itself.
+    const retryable = isRetryable(err) && !job.metadata?.image;
     const detail = err.response?.data ? JSON.stringify(err.response.data) : err.message;
     captureException(err, { component: 'outbound_worker', jobId: job.id, retryable });
     logger.error('WhatsApp send failed', { id: job.id, retryable, error: detail });

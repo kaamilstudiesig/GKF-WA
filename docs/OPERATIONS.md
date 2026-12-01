@@ -235,6 +235,8 @@ Never put the shared address on a host that also serves the bot (`wa.*` or the `
 - If Meta refuses the card with a 400 or 404 (catalog disconnected, products hidden), the plain text with buttons goes out instead, and a warning with Meta's error code appears in the logs. Other errors behave as for any reply: network errors, 429 and 5xx are retried, and 401/403 fail and alert ops.
 - After the card has gone out, the follow-up question is tried 3 times. If it still fails, it is logged and the card is not sent again.
 - The card shows only the plans that WhatsApp shows in the catalog. If plans are missing in the WhatsApp app, fix them in Commerce Manager first.
+- **Price picture:** `"priceImage": "https://…png"` (https only) sends that picture, for example a plans banner, just before the fixed price reply. It is a separate queued message: it is never retried, and a failed picture never holds back the reply. Use `""` to turn it off.
+- **Hosting the pictures:** images Meta fetches by link (catalog product photos, the price picture) live in `media/<client>/` in the repo and are served at `https://<bot host>/media/<client>/<file>` after a deploy. GKF's are in `media/gkf/` (plan cards and the plans banner, made from the website's brand). Prices are drawn into these images, so when a plan's price changes on Business settings, remake the images and redeploy.
 
 ## Service levels: uptime and reply time (K27, Annexure B)
 

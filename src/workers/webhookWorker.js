@@ -63,7 +63,7 @@ async function decideReply(lead, text, { burst = false } = {}) {
   const routed = burst ? { matched: false } : deterministicRouter.routeMessage(text, {}, lead);
   if (routed.matched) {
     if (routed.updates) await applyLeadUpdates(lead, routed.updates);
-    return { text: routed.replyText, buttons: routed.buttons, location: routed.location, catalog: routed.catalog };
+    return { text: routed.replyText, buttons: routed.buttons, location: routed.location, catalog: routed.catalog, image: routed.image };
   }
   const replyText = (await aiService.reply(lead, text)).replyText;
   // K33 safety net: in health mode, an assistant reply that reads like advice is never sent.
@@ -177,6 +177,10 @@ async function processEvent(event) {
     if (reply.buttons?.length) metadata.buttons = reply.buttons;
     if (reply.location) metadata.location = reply.location;
     if (reply.catalog) metadata.catalog = reply.catalog;
+    // A picture before the reply goes as its own queued message: the queue sends a lead's messages in
+    // order, and a retry of either one never resends the other. No in_reply_to, so reply times count
+    // the reply itself once.
+    if (reply.image) await outboundRepository.enqueue({ dedupKey: `${replyKey}:image`, waId, text: '[Image]', metadata: { image: reply.image } });
     await outboundRepository.enqueue({ dedupKey: replyKey, waId, text: reply.text, metadata });
     if (outboundWorker.running) outboundWorker.kick();
     await eventRepository.complete(event.id);

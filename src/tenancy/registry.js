@@ -45,7 +45,9 @@ const SETTING_KEYS = ['crmBaseUrl', 'telegramChatId', 'telegramOpsChatId', 'meta
   'retentionMonths', 'retentionAllowSurgeUntil',
   // K24: price questions get a WhatsApp catalog card ('on') when the number has a catalog connected,
   // and the plan whose photo is the card's thumbnail (its content ID / retailer id; empty = Meta picks).
-  'whatsappCatalog', 'catalogThumbnail'];
+  'whatsappCatalog', 'catalogThumbnail',
+  // An https image (for example a plans banner) sent just before the fixed price reply. Empty = none.
+  'priceImage'];
 
 // Our lead status -> Zoho's standard Lead Status values. A client can override any of them (zohoStatusMap).
 const ZOHO_STATUS_MAP = {
@@ -150,6 +152,8 @@ function resolve(entry) {
       on: s.whatsappCatalog === 'on',
       thumbnail: /^[A-Za-z0-9._-]{1,100}$/.test(String(s.catalogThumbnail || '')) ? String(s.catalogThumbnail) : ''
     },
+    // Meta fetches the image by link, so only a public https URL is accepted.
+    priceImage: /^https:\/\/[^\s"'<>]{1,500}$/.test(String(s.priceImage || '')) ? String(s.priceImage) : '',
     zoho: {
       on: s.zohoSync === 'on' && Boolean(sec.zohoClientId && sec.zohoClientSecret && sec.zohoRefreshToken),
       accountsUrl: String(s.zohoAccountsUrl || 'https://accounts.zoho.com').replace(/\/+$/, ''),

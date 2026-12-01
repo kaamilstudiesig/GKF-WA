@@ -221,12 +221,15 @@ class DeterministicRouter {
       const ask = w.pricesAsk[lang];
       // K24: with a catalog connected, the plans go out as a catalog card and the question follows
       // with the buttons. replyText stays the plain version: it is the fallback if the card fails.
-      const catalogCfg = registry.config()?.catalog;
+      const tenant = registry.config();
+      const catalogCfg = tenant?.catalog;
       return hit('prices', {
         replyText: `${head}\n\n${ask}`,
         updates: { interest: 'membership_pricing', status: 'qualified' },
         buttons: [B.trial, B.coach],
-        ...(catalogCfg?.on ? { catalog: { body: `${head}\n\n${T.catalogHint[lang]}`, followUp: ask, thumbnail: catalogCfg.thumbnail } } : {})
+        ...(catalogCfg?.on ? { catalog: { body: `${head}\n\n${T.catalogHint[lang]}`, followUp: ask, thumbnail: catalogCfg.thumbnail } } : {}),
+        // Optional picture (a plans banner) sent just before the reply, as its own message.
+        ...(tenant?.priceImage ? { image: tenant.priceImage } : {})
       });
     }
 

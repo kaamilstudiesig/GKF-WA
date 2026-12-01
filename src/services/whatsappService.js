@@ -126,6 +126,16 @@ class WhatsAppService {
     }, String(phone));
   }
 
+  /** Sends a picture by its public https link and records it in the conversation. Returns Meta's message id. */
+  async sendImage(waId, link) {
+    if (!waId || !/^https:\/\//.test(String(link || ''))) throw new Error('sendImage needs a recipient and an https link');
+    const target = identity.sendTarget(await leadRepository.findByWaId(waId), String(waId));
+    if (!target) throw new Error('No phone number or WhatsApp user ID to send to');
+    const messageId = await this.deliver({ messaging_product: 'whatsapp', recipient_type: 'individual', ...target, type: 'image', image: { link } }, target.to || target.recipient);
+    await this.saveQuietly({ messageId, waId, direction: 'out', text: '[Image]' });
+    return messageId;
+  }
+
   /** Saves a sent message to the conversation; a database error is logged, never thrown (K24 card path). */
   async saveQuietly(message) {
     try {

@@ -113,6 +113,10 @@ function createApp({
 
   app.get('/health', (req, res) => res.json({ status: 'ok', uptime_seconds: Math.floor(process.uptime()) }));
 
+  // Public images that Meta fetches by link (catalog product photos, the price banner): media/<client>/.
+  // Content, not code: each client's files live in its own folder.
+  app.use('/media', express.static(require('path').join(__dirname, '..', 'media'), { index: false, dotfiles: 'ignore', maxAge: '7d' }));
+
   app.get('/health/ready', async (req, res) => {
     if (app.locals.isShuttingDown) return res.status(503).json({ status: 'not_ready', reason: 'shutting_down' });
     try {

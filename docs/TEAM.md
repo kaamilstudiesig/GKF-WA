@@ -318,6 +318,8 @@ Extra tests on top of the draft: the window stays closed for a form lead, a loca
 
 Done when: an owner adds a project with three unit types, they appear in Meta Commerce Manager, and staff send them to a lead as a product list from the lead page. Tests with a fake catalog API.
 
+K24 part 1, built first (Dec 2026): the bot's fixed price reply can open with a catalog card. It is per tenant (`whatsappCatalog`, `catalogThumbnail`), and the catalog is set up by hand in Commerce Manager (docs/OPERATIONS.md "Price catalog card"). There is no sync worker and no CRM change; the sync and the product list above are still to do.
+
 *Confirmed by Krishna (11 Nov, PR `r17-projects-contract`), with these changes. Agreed by Kaamil (merged 11 Nov): build it as written below.*
 
 1. **Projects work without the catalog.** The Projects page and **Send projects** don't wait for K24.

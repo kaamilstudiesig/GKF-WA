@@ -36,7 +36,7 @@ async function sendOne(job) {
     const providerId = job.metadata?.template
       ? await whatsappService.sendTemplate(job.wa_id, job.metadata.template, { staffAlert: Boolean(job.metadata.staff_alert) }) // staff alerts
       : await whatsappService.sendText(job.wa_id, job.text, {
-        buttons: job.metadata?.buttons, location: job.metadata?.location
+        buttons: job.metadata?.buttons, location: job.metadata?.location, catalog: job.metadata?.catalog
       });
     await outboundRepository.markSent(job.id, providerId);
     await replyTimes.record(job); // K27: reply time for automatic replies (never throws)

@@ -63,7 +63,7 @@ async function decideReply(lead, text, { burst = false } = {}) {
   const routed = burst ? { matched: false } : deterministicRouter.routeMessage(text, {}, lead);
   if (routed.matched) {
     if (routed.updates) await applyLeadUpdates(lead, routed.updates);
-    return { text: routed.replyText, buttons: routed.buttons, location: routed.location };
+    return { text: routed.replyText, buttons: routed.buttons, location: routed.location, catalog: routed.catalog };
   }
   const replyText = (await aiService.reply(lead, text)).replyText;
   // K33 safety net: in health mode, an assistant reply that reads like advice is never sent.
@@ -176,6 +176,7 @@ async function processEvent(event) {
     const metadata = { in_reply_to: msg.id };
     if (reply.buttons?.length) metadata.buttons = reply.buttons;
     if (reply.location) metadata.location = reply.location;
+    if (reply.catalog) metadata.catalog = reply.catalog;
     await outboundRepository.enqueue({ dedupKey: replyKey, waId, text: reply.text, metadata });
     if (outboundWorker.running) outboundWorker.kick();
     await eventRepository.complete(event.id);

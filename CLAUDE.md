@@ -15,6 +15,7 @@ Read before larger changes: `docs/ARCHITECTURE.md`, `docs/PRODUCT_PLAN.md`, `doc
 - `npm run dev:demo-data`: sample leads (stop the dev server first; PGlite allows one process)
 - `npm test`: all tests (bot `test/`, CRM `test/crm/`) on in-memory PGlite with fake Meta/OpenRouter
 - `npm run migrate`: apply migrations
+- `site/`: the marketing website (Astro), separate package: `cd site && npm install && npm run dev`. See `site/README.md`.
 
 ## Rules
 

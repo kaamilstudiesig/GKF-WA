@@ -1,0 +1,98 @@
+---
+import Base from '../layouts/Base.astro';
+import SectionHead from '../components/SectionHead.astro';
+import FAQ from '../components/react/FAQ';
+import { PLANS } from '../lib/content';
+import { ArrowRight, Check, Minus } from 'lucide-react';
+
+const rows: [string, boolean | string, boolean | string, boolean | string][] = [
+  ['AI replies on WhatsApp, 24/7', true, true, true],
+  ['Leads from ads, Instagram, forms and portals', true, true, true],
+  ['Qualification and hot / qualified / cold status', true, true, true],
+  ['Lead briefs on your team’s WhatsApp', true, true, true],
+  ['Lead queue, pick-up timer and escalation', true, true, true],
+  ['CRM, live pipeline and phone app', true, true, true],
+  ['One-tap and AI-suggested outcomes', true, true, true],
+  ['Data export, any time', true, true, true],
+  ['Revenue and ROAS per ad and campaign', false, true, true],
+  ['The Analyser', false, true, true],
+  ['Weekly reports', false, true, true],
+  ['Sales sent back to Meta (Conversions API)', false, true, true],
+  ['Zoho CRM two-way sync', false, true, true],
+  ['Payment links', false, true, true],
+  ['Several brands, teams and numbers', false, false, true],
+  ['Custom CRM and lead-source connections', false, false, true],
+  ['Dedicated onboarding and support', false, false, true],
+  ['Service levels in your contract', false, 'Standard', 'Custom'],
+];
+const faq = [
+  { q: 'Why isn’t the price on the page?', a: 'It depends on how many leads you get a month and how big your team is. Tell us your numbers and you’ll get a clear quote the same day.' },
+  { q: 'Is there a setup fee?', a: 'Yes, a one-time fee covers setup for your industry, your business facts, your team and testing. It’s waived on annual plans.' },
+  { q: 'Are WhatsApp message fees included?', a: 'No. Meta bills them directly to your own Meta account, at Meta’s rates. We don’t mark them up.' },
+  { q: 'Can we start with a pilot?', a: 'Yes. Most clients start with a paid pilot on their own number, with a clear goal agreed up front, such as reply time or cost per sale.' },
+  { q: 'Can we change plans later?', a: 'Yes, move up at any time. Your leads, history and settings come with you.' },
+];
+---
+<Base title="Pricing" description="Dartit plans: Chat, Growth and Enterprise. Every plan answers and qualifies every lead.">
+  <section class="relative overflow-hidden pt-32 pb-16 sm:pt-40">
+    <div class="dot-grid absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_70%)]" aria-hidden="true"></div>
+    <div class="container-x relative text-center">
+      <p class="eyebrow" data-reveal>Pricing</p>
+      <h1 class="h-display mx-auto mt-5 max-w-4xl" data-reveal>Two plans. Both <span class="text-hl">qualify every lead.</span></h1>
+      <p class="lead mx-auto mt-6 max-w-2xl" data-reveal>Start with Chat to answer and sort every lead. Move to Growth to prove which ads make money. Enterprise for large, multi-team sales floors.</p>
+    </div>
+  </section>
+
+  <section class="container-x pb-20">
+    <div class="grid gap-5 lg:grid-cols-3">
+      {PLANS.map((p) => (
+        <div class={`card relative flex flex-col p-7 sm:p-8 ${p.popular ? 'border-primary lg:-translate-y-3' : ''}`} data-reveal>
+          {p.popular && <span class="absolute -top-3 left-8 rounded-full bg-accent px-3 py-1 text-xs font-bold text-white">Most popular</span>}
+          <p class="text-3xl font-black text-ink">{p.name}</p>
+          <p class="mt-1 font-semibold text-primary">{p.tag}</p>
+          <p class="mt-3 text-[15px]">{p.for}</p>
+          <p class="mt-6 text-sm font-semibold text-muted">Pricing on request</p>
+          <ul class="mt-5 flex-1 space-y-2.5">
+            {p.features.map((f) => <li class="flex gap-2.5 text-[15px]"><Check size={18} class="mt-0.5 shrink-0 text-primary" />{f}</li>)}
+          </ul>
+          <a href={`/demo?plan=${p.id}`} class={`mt-8 ${p.popular ? 'btn-primary' : 'btn-ghost'}`}>Get a quote <ArrowRight size={17} /></a>
+        </div>
+      ))}
+    </div>
+    <p class="mt-6 text-center text-sm text-muted">Meta charges WhatsApp message fees directly to your own Meta account. Agencies: see the <a href="/agencies" class="font-semibold text-primary hover:underline">Agency plan</a>.</p>
+  </section>
+
+  <section class="container-x pb-24">
+    <SectionHead eyebrow="Compare" title="Every feature," hl="side by side." center />
+    <p class="mt-8 text-center text-xs text-muted sm:hidden">Swipe the table sideways to compare plans.</p>
+    <div class="card mt-3 overflow-x-auto sm:mt-10" data-reveal>
+      <table class="w-full min-w-[640px] text-left text-[15px]">
+        <thead>
+          <tr class="border-b-2 border-line">
+            <th class="p-4 font-semibold text-muted sm:p-5">Feature</th>
+            {PLANS.map((p) => <th class={`p-4 text-center text-base font-black sm:p-5 ${p.popular ? 'text-primary' : 'text-ink'}`}>{p.name}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr class="border-b border-line last:border-0 hover:bg-surface-2/60">
+              <td class="p-4 text-ink sm:px-5">{r[0]}</td>
+              {r.slice(1).map((v) => (
+                <td class="p-4 text-center sm:px-5">
+                  {v === true ? <Check size={18} class="mx-auto text-primary" /> : v === false ? <Minus size={18} class="mx-auto text-line" /> : <span class="text-sm font-semibold text-ink">{v}</span>}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="bg-surface/40 py-24">
+    <div class="container-x grid gap-12 lg:grid-cols-[1fr_1.6fr]">
+      <SectionHead eyebrow="Pricing questions" title="Clear terms," hl="no surprises." />
+      <div data-reveal><FAQ client:visible items={faq} /></div>
+    </div>
+  </section>
+</Base>

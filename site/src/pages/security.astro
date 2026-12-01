@@ -1,0 +1,48 @@
+---
+import Base from '../layouts/Base.astro';
+import SectionHead from '../components/SectionHead.astro';
+import { SITE } from '../config';
+import { BadgeCheck, Database, Download, EyeOff, KeyRound, Lock, Server, ShieldAlert, Trash2, UsersRound } from 'lucide-react';
+
+// Keep this page in line with the client agreement (docs/CLIENT_AGREEMENT.md): only list what we actually do.
+const items = [
+  { i: BadgeCheck, t: 'Official WhatsApp Business Platform', d: 'Dartit works through Meta’s official platform. You own your WhatsApp account and number, and Meta bills you directly.' },
+  { i: Lock, t: 'Encrypted', d: 'Data is encrypted in transit and at rest. Access keys for Meta, your CRM and payments are stored encrypted.' },
+  { i: Database, t: 'Each client kept apart', d: 'Every client’s data is separated inside the database itself, so one client can never see another’s leads.' },
+  { i: UsersRound, t: 'Role-based access', d: 'Owners see everything, managers see their team, salespeople see only their own leads.' },
+  { i: EyeOff, t: 'No training on your data', d: 'We don’t sell your data or use it to train AI models. AI providers are set up not to store or train on your chats.' },
+  { i: Download, t: 'Export any time', d: 'Owners can export leads, conversations, outcomes and notes whenever they want.' },
+  { i: Trash2, t: 'Deletion on request', d: 'We delete a lead’s data on request, and all your data when you leave, after giving you time to export it.' },
+  { i: ShieldAlert, t: 'Breach notice within 24 hours', d: 'If something goes wrong, you hear from us within 24 hours where practicable, with details soon after.' },
+  { i: KeyRound, t: 'Locked-down admin access', d: 'Two-factor authentication on our hosting, code and platform admin accounts.' },
+  { i: Server, t: 'Sensitive data is kept out', d: 'Conversion signals to Meta carry hashed identifiers only, never health or other sensitive details.' },
+];
+---
+<Base title="Security and data" description="How Dartit protects your leads and your customers' data.">
+  <section class="relative overflow-hidden pt-32 pb-16 sm:pt-40">
+    <div class="dot-grid absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_70%)]" aria-hidden="true"></div>
+    <div class="container-x relative max-w-4xl">
+      <p class="eyebrow" data-reveal>Security and data</p>
+      <h1 class="h-display mt-5" data-reveal>Your leads are your business. <span class="text-hl">We keep it that way.</span></h1>
+      <p class="lead mt-6 max-w-2xl" data-reveal>You own your data and your WhatsApp account. We use your data only to run your account, and we tell you exactly how.</p>
+    </div>
+  </section>
+  <section class="container-x pb-24">
+    <div class="grid gap-4 sm:grid-cols-2">
+      {items.map((x) => (
+        <div class="card flex gap-5 p-6" data-reveal>
+          <span class="icon-box"><x.i size={20} /></span>
+          <div><h3 class="text-lg font-bold">{x.t}</h3><p class="mt-1.5 text-[15px] leading-relaxed">{x.d}</p></div>
+        </div>
+      ))}
+    </div>
+    <div class="card mt-10 p-6 sm:p-8" data-reveal>
+      <SectionHead eyebrow="For your legal team" title="Data protection terms" hl="in writing." lead="Our client agreement covers data roles, sub-processors, breach notice, export and deletion. Ask us for a copy." />
+      <div class="mt-6 flex flex-wrap gap-3">
+        <a href="/demo" class="btn-primary">Request the agreement</a>
+        <a href={SITE.legal.privacy} class="btn-ghost">Privacy policy</a>
+        <a href={SITE.legal.dataDeletion} class="btn-ghost">Data deletion</a>
+      </div>
+    </div>
+  </section>
+</Base>

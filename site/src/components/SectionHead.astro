@@ -1,0 +1,10 @@
+---
+// Eyebrow with a number badge, a headline with one highlighted phrase, and an optional lead.
+interface Props { num?: string; eyebrow: string; title: string; hl?: string; after?: string; lead?: string; center?: boolean; id?: string }
+const { num, eyebrow, title, hl, after = '', lead, center = false, id } = Astro.props;
+---
+<div class={center ? 'mx-auto max-w-3xl text-center' : 'max-w-3xl'} data-reveal>
+  <p class="eyebrow">{num && <span class="eyebrow-num">{num}</span>}{eyebrow}</p>
+  <h2 id={id} class="h-section mt-4">{title} {hl && <span class="text-hl">{hl}</span>}{after}</h2>
+  {lead && <p class={`lead mt-5 ${center ? 'mx-auto' : ''} max-w-2xl`}>{lead}</p>}
+</div>

@@ -1,0 +1,32 @@
+---
+// Uses the brand kit files when they are in public/brand/ (see site/README.md).
+// Until then it shows a plain text placeholder, so the site still builds.
+import fs from 'node:fs';
+import path from 'node:path';
+
+interface Props { variant?: 'full' | 'mark'; class?: string; height?: number }
+const { variant = 'full', class: cls = '', height = 30 } = Astro.props;
+
+const pub = path.join(process.cwd(), 'public', 'brand');
+const files = variant === 'full'
+  ? { dark: 'dartit-logo-dark-transparent.svg', light: 'dartit-logo-light-transparent.svg' }
+  : { dark: 'dartit-mark-dark.svg', light: 'dartit-mark-light.svg' };
+const hasKit = fs.existsSync(path.join(pub, files.dark)) && fs.existsSync(path.join(pub, files.light));
+---
+{hasKit ? (
+  <span class={`inline-flex items-center ${cls}`} aria-label="Dartit">
+    <img src={`/brand/${files.dark}`} alt="Dartit" style={`height:${height}px`} class="hidden dark:block w-auto" />
+    <img src={`/brand/${files.light}`} alt="Dartit" style={`height:${height}px`} class="block dark:hidden w-auto" />
+  </span>
+) : (
+  <span class={`inline-flex items-center gap-2 ${cls}`} aria-label="Dartit">
+    <svg viewBox="0 0 32 32" style={`height:${height}px;width:${height}px`} aria-hidden="true">
+      <circle cx="16" cy="16" r="14" fill="none" stroke="var(--primary)" stroke-width="3" />
+      <circle cx="16" cy="16" r="8" fill="none" stroke="var(--primary)" stroke-width="3" />
+      <circle cx="16" cy="16" r="3" fill="var(--accent)" />
+    </svg>
+    {variant === 'full' && (
+      <span class="font-black tracking-tight text-primary" style={`font-size:${height * 0.8}px;line-height:1`}>Dartit</span>
+    )}
+  </span>
+)}

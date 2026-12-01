@@ -1,0 +1,32 @@
+---
+// Animated loop: ad -> lead -> sale -> signal back to Meta. Pure SVG + CSS.
+---
+<div class="card dot-grid relative overflow-hidden p-6 sm:p-8">
+  <svg viewBox="0 0 520 300" class="w-full" role="img" aria-label="Your ads bring leads, Dartit records real sales, and sends those sales back to Meta so ads find more buyers.">
+    <defs>
+      <path id="loop" d="M260 40 C 420 40, 470 150, 420 230 C 380 290, 140 290, 100 230 C 50 150, 100 40, 260 40 Z" />
+    </defs>
+    <use href="#loop" fill="none" stroke="var(--line)" stroke-width="3" />
+    <use href="#loop" fill="none" stroke="var(--primary)" stroke-width="3" stroke-dasharray="40 900" class="loop-dash" />
+    <circle r="7" fill="var(--accent)">
+      <animateMotion dur="5s" repeatCount="indefinite" rotate="auto"><mpath href="#loop" /></animateMotion>
+    </circle>
+    {[
+      { x: 260, y: 40, t: 'Meta ads', s: 'Spend' },
+      { x: 438, y: 170, t: 'Dartit', s: 'Reply, qualify, assign' },
+      { x: 260, y: 268, t: 'Your team', s: 'Sale recorded' },
+      { x: 82, y: 170, t: 'Signal to Meta', s: 'Who actually bought' },
+    ].map((n) => (
+      <g transform={`translate(${n.x} ${n.y})`}>
+        <rect x="-74" y="-24" width="148" height="48" rx="14" fill="var(--surface)" stroke={n.t === 'Dartit' ? 'var(--primary)' : 'var(--line)'} stroke-width="2" />
+        <text text-anchor="middle" y="-3" font-size="14" font-weight="800" fill="var(--ink)">{n.t}</text>
+        <text text-anchor="middle" y="14" font-size="10.5" fill="var(--muted)">{n.s}</text>
+      </g>
+    ))}
+  </svg>
+  <p class="mt-2 text-center text-sm text-muted">Every sale makes the next ad smarter.</p>
+</div>
+<style>
+  .loop-dash { animation: dash 5s linear infinite; }
+  @keyframes dash { to { stroke-dashoffset: -940; } }
+</style>

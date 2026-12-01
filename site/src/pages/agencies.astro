@@ -1,0 +1,69 @@
+---
+import Base from '../layouts/Base.astro';
+import SectionHead from '../components/SectionHead.astro';
+import TargetRings from '../components/TargetRings.astro';
+import RevenueByAd from '../components/react/RevenueByAd';
+import { ArrowRight, BarChart3, Building, FileText, Layers, Paintbrush, ShieldCheck, Users } from 'lucide-react';
+
+const benefits = [
+  { i: BarChart3, t: 'Prove ROI with real revenue', d: 'Report sales and revenue per campaign, not just leads and clicks. The conversation with your client changes.' },
+  { i: Layers, t: 'One dashboard, every client', d: 'See leads, speed to lead, sales and revenue across all your clients in one place.' },
+  { i: Paintbrush, t: 'White-label workspaces', d: 'Each client gets their own branded workspace, with their own team, data and WhatsApp number.' },
+  { i: FileText, t: 'Weekly client reports', d: 'Reports you can forward under your brand: what the ads brought in, and what to change next.' },
+  { i: Users, t: 'Fix the sales side too', d: 'Most campaigns fail after the click. Dartit makes sure your leads are answered and followed up.' },
+  { i: ShieldCheck, t: 'Each client stays separate', d: 'Client data is kept apart at the database level. Each client owns its WhatsApp account and data.' },
+];
+---
+<Base title="For agencies" description="Dartit for marketing agencies: prove which ads make money for every client, with white-label workspaces and one dashboard.">
+  <section class="relative overflow-hidden pt-32 pb-20 sm:pt-40">
+    <div class="dot-grid absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_70%)]" aria-hidden="true"></div>
+    <TargetRings class="absolute -top-60 -right-60 hidden lg:block" size={900} />
+    <div class="container-x relative max-w-4xl">
+      <p class="eyebrow" data-reveal><Building size={16} /> For marketing agencies</p>
+      <h1 class="h-display mt-5" data-reveal>Your ads bring leads. <span class="text-hl">Now prove they bring sales.</span></h1>
+      <p class="lead mt-6 max-w-2xl" data-reveal>Dartit sits between your client’s ads and their sales team. Every lead is answered and qualified, every sale is recorded, and every report shows real revenue per campaign.</p>
+      <div class="mt-8 flex flex-col gap-3 sm:flex-row" data-reveal>
+        <a href="/demo?plan=agency" class="btn-primary text-base">Become a partner <ArrowRight size={18} /></a>
+        <a href="/pricing" class="btn-ghost text-base">See plans</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-x pb-24">
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {benefits.map((b) => (
+        <div class="card p-6 transition hover:-translate-y-1 hover:border-primary/60" data-reveal>
+          <span class="icon-box"><b.i size={20} /></span>
+          <h3 class="mt-5 text-lg font-bold">{b.t}</h3>
+          <p class="mt-2 text-[15px] leading-relaxed">{b.d}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="bg-surface/40 py-24">
+    <div class="container-x grid items-center gap-12 lg:grid-cols-[1fr_1.3fr]">
+      <SectionHead num="01" eyebrow="The report your clients want" title="Leads are nice." hl="Revenue keeps clients." lead="Show which campaign made money, which one only made noise, and where to move the budget. Ranked by revenue, not by leads." />
+      <div data-reveal><RevenueByAd client:visible /></div>
+    </div>
+  </section>
+
+  <section class="container-x py-24">
+    <SectionHead num="02" eyebrow="How the partnership works" title="Simple for you," hl="live for your client in a day." />
+    <ol class="mt-12 grid gap-4 md:grid-cols-4">
+      {[
+        ['Pick a client', 'Start with one client who runs Meta lead ads and has a sales team.'],
+        ['We set it up', 'Their business facts, team, WhatsApp number and ad account, in about a day.'],
+        ['Run a pilot', 'Agree a goal with the client, such as reply time or cost per sale.'],
+        ['Report and grow', 'Show the results in revenue, then add your next clients.'],
+      ].map(([t, d], i) => (
+        <li class="card p-6" data-reveal>
+          <span class="eyebrow-num inline-grid !h-8 !w-8 !text-sm">{i + 1}</span>
+          <h3 class="mt-4 text-lg font-bold">{t}</h3>
+          <p class="mt-2 text-[15px] leading-relaxed">{d}</p>
+        </li>
+      ))}
+    </ol>
+    <div class="mt-12 text-center" data-reveal><a href="/demo?plan=agency" class="btn-primary text-base">Talk to us about partnering <ArrowRight size={18} /></a></div>
+  </section>
+</Base>

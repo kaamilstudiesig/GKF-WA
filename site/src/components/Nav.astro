@@ -1,0 +1,33 @@
+---
+import Logo from './Logo.astro';
+import ThemeToggle from './react/ThemeToggle';
+import MobileMenu from './react/MobileMenu';
+import { NAV, SITE } from '../config';
+---
+<header id="site-nav" class="fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-300 border-b border-transparent">
+  <nav class="container-x flex h-16 items-center justify-between gap-4" aria-label="Main">
+    <a href="/" class="shrink-0" aria-label="Dartit home"><Logo height={28} /></a>
+    <ul class="hidden items-center gap-1 lg:flex">
+      {NAV.map((l) => (
+        <li><a href={l.href} class="rounded-full px-3.5 py-2 text-[15px] font-medium text-text transition hover:bg-surface-2 hover:text-ink">{l.label}</a></li>
+      ))}
+    </ul>
+    <div class="flex items-center gap-2">
+      <ThemeToggle client:load />
+      <a href={SITE.crmLogin} class="hidden rounded-full px-3.5 py-2 text-[15px] font-medium text-text hover:text-ink sm:inline-flex">Log in</a>
+      <a href="/demo" class="btn-primary hidden !py-2.5 sm:inline-flex">Book a demo</a>
+      <MobileMenu client:load links={NAV} login={SITE.crmLogin} />
+    </div>
+  </nav>
+</header>
+<script>
+  const nav = document.getElementById('site-nav')!;
+  const onScroll = () => {
+    const s = window.scrollY > 8;
+    nav.classList.toggle('bg-bg/80', s);
+    nav.classList.toggle('backdrop-blur-xl', s);
+    nav.classList.toggle('border-line', s);
+  };
+  onScroll();
+  addEventListener('scroll', onScroll, { passive: true });
+</script>

@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import TargetRings from '../components/TargetRings.astro';
+---
+<Base title="Page not found">
+  <section class="relative grid min-h-[80dvh] place-items-center overflow-hidden pt-24">
+    <TargetRings class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" size={760} />
+    <div class="container-x relative text-center">
+      <p class="text-8xl font-black text-hl sm:text-9xl">404</p>
+      <h1 class="mt-4 text-3xl font-extrabold sm:text-4xl">Missed the target.</h1>
+      <p class="lead mx-auto mt-4 max-w-md">This page doesn’t exist. The good news: your leads won’t be missed.</p>
+      <a href="/" class="btn-primary mt-8">Back to home</a>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://dartit.example/sitemap-index.xml

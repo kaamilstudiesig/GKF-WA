@@ -1,0 +1,35 @@
+---
+import Logo from './Logo.astro';
+import { SITE } from '../config';
+const year = new Date().getFullYear();
+const cols = [
+  { title: 'Product', links: [['AI front desk', '/#product'], ['Sales floor', '/#floor'], ['Revenue per ad', '/#revenue'], ['The Analyser', '/#analyser'], ['Pricing', '/pricing']] },
+  { title: 'Company', links: [['For agencies', '/agencies'], ['Security', '/security'], ['Book a demo', '/demo'], ['Log in', SITE.crmLogin]] },
+  { title: 'Legal', links: [['Privacy', SITE.legal.privacy], ['Terms', SITE.legal.terms], ['Data deletion', SITE.legal.dataDeletion]] },
+];
+---
+<footer class="relative mt-10 border-t border-line">
+  <div class="container-x grid gap-12 py-16 md:grid-cols-[1.4fr_repeat(3,1fr)]">
+    <div>
+      <Logo height={30} />
+      <p class="mt-4 max-w-xs text-[15px] text-muted">{SITE.pitch} The AI sales pipeline for WhatsApp.</p>
+      <p class="mt-6 text-2xl font-black text-ink">Just <span class="text-hl">Dartit.</span></p>
+    </div>
+    {cols.map((c) => (
+      <div>
+        <p class="text-sm font-semibold text-ink">{c.title}</p>
+        <ul class="mt-4 grid gap-2.5">
+          {c.links.map(([label, href]) => (
+            <li><a href={href} class="text-[15px] text-muted transition hover:text-primary">{label}</a></li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+  <div class="border-t border-line">
+    <div class="container-x flex flex-col gap-2 py-6 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
+      <p>© {year} Dartit. All rights reserved.</p>
+      <p>Works with the official WhatsApp Business Platform. WhatsApp and Meta are trademarks of Meta Platforms, Inc.</p>
+    </div>
+  </div>
+</footer>

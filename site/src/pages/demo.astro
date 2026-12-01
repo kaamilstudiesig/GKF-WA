@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import DemoForm from '../components/react/DemoForm';
+import { SITE } from '../config';
+import { CalendarCheck, LineChart, MessageCircle } from 'lucide-react';
+---
+<Base title="Book a demo" description="See Dartit on your own leads. Book a demo.">
+  <section class="relative overflow-hidden pt-32 pb-24 sm:pt-40">
+    <div class="dot-grid absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_70%)]" aria-hidden="true"></div>
+    <div class="container-x relative grid gap-12 lg:grid-cols-[1fr_1.2fr]">
+      <div>
+        <p class="eyebrow" data-reveal>Book a demo</p>
+        <h1 class="h-display mt-5" data-reveal>See it on <span class="text-hl">your own leads.</span></h1>
+        <p class="lead mt-6" data-reveal>In 20 minutes we’ll show you how Dartit answers, qualifies and routes leads for a business like yours, and what it would take to go live.</p>
+        <ul class="mt-10 space-y-6">
+          {[
+            [MessageCircle, 'A live chat demo', 'Message a Dartit assistant set up for your industry, from your own phone.'],
+            [LineChart, 'Your numbers', 'We look at your lead volume and reply times, and what faster replies could be worth.'],
+            [CalendarCheck, 'A clear plan', 'What a pilot looks like, the goal we’d agree, and how fast you can start.'],
+          ].map(([I, t, d]: any) => (
+            <li class="flex gap-4" data-reveal>
+              <span class="icon-box"><I size={20} /></span>
+              <div><p class="font-bold text-ink">{t}</p><p class="mt-1 text-[15px]">{d}</p></div>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div data-reveal><DemoForm client:load whatsapp={SITE.whatsappNumber} email={SITE.email} /></div>
+    </div>
+  </section>
+</Base>

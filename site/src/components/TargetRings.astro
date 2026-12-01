@@ -1,0 +1,10 @@
+---
+// Large thin target rings, the brand's background motif (10% opacity).
+interface Props { class?: string; size?: number }
+const { class: cls = '', size = 900 } = Astro.props;
+---
+<svg class={`pointer-events-none select-none ${cls}`} width={size} height={size} viewBox="0 0 200 200" aria-hidden="true">
+  {[96, 76, 56, 36, 16].map((r) => (
+    <circle cx="100" cy="100" r={r} fill="none" stroke="var(--ring)" stroke-width="0.6" />
+  ))}
+</svg>

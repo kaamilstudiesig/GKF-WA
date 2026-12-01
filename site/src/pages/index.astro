@@ -1,0 +1,284 @@
+---
+import Base from '../layouts/Base.astro';
+import SectionHead from '../components/SectionHead.astro';
+import TargetRings from '../components/TargetRings.astro';
+import MetaLoop from '../components/MetaLoop.astro';
+import HeroChat from '../components/react/HeroChat';
+import RotatingWord from '../components/react/RotatingWord';
+import ReplyGap from '../components/react/ReplyGap';
+import ChatbotVsDartit from '../components/react/ChatbotVsDartit';
+import LoopSteps from '../components/react/LoopSteps';
+import Funnel from '../components/react/Funnel';
+import TiltCard from '../components/react/TiltCard';
+import LeadQueue from '../components/react/LeadQueue';
+import Pipeline from '../components/react/Pipeline';
+import RevenueByAd from '../components/react/RevenueByAd';
+import Analyser from '../components/react/Analyser';
+import Industries from '../components/react/Industries';
+import ValueCalculator from '../components/react/ValueCalculator';
+import FAQ from '../components/react/FAQ';
+import { FAQ_HOME, INTEGRATIONS, PLANS } from '../lib/content';
+import {
+  ArrowRight, BadgeCheck, BellRing, Check, Clock, CreditCard, Eye, Globe, Keyboard, Languages, Layers, ListChecks,
+  MoonStar, Repeat2, ShieldCheck, Smartphone, UsersRound, XCircle,
+} from 'lucide-react';
+
+const features = [
+  { icon: Keyboard, t: 'Feels human', d: 'It waits for the lead to finish typing, then sends one clear answer. No bursts of robot messages.' },
+  { icon: Languages, t: 'Any language', d: 'Replies in the language the lead writes in, from English to Arabic to Hinglish.' },
+  { icon: MoonStar, t: 'Nights and weekends', d: 'The leads that came in at 11pm are qualified by the time your team wakes up.' },
+  { icon: CreditCard, t: 'Payment links', d: 'Send a payment link from the chat. When it’s paid, the sale and amount are recorded.' },
+  { icon: Repeat2, t: 'Zoho CRM sync', d: 'Leads, notes and outcomes sync both ways. Assign in Zoho and the salesperson gets a WhatsApp alert.' },
+  { icon: Smartphone, t: 'Phone app for sales', d: 'Your team installs the CRM on their phone. Briefs, chats and one-tap outcomes in their pocket.' },
+  { icon: Eye, t: 'Right people, right leads', d: 'Owners see everything. Managers see their team. Salespeople see their own leads.' },
+  { icon: ListChecks, t: 'Follow-ups that happen', d: 'A morning list of leads still waiting for an outcome, sent to each salesperson.' },
+  { icon: Globe, t: 'Live in about a day', d: 'We set it up for your industry. After that you change facts, prices and offers yourself.' },
+];
+---
+<Base>
+  <!-- HERO -->
+  <section class="relative overflow-hidden pt-28 pb-16 sm:pt-36 lg:pb-24">
+    <div class="dot-grid absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_75%)]" aria-hidden="true"></div>
+    <TargetRings class="absolute -top-64 -right-72 hidden lg:block" size={1000} />
+    <div class="container-x relative grid items-center gap-14 lg:grid-cols-[1.1fr_1fr]">
+      <div>
+        <p class="eyebrow" data-reveal><span class="h-2 w-2 animate-pulse rounded-full bg-accent"></span>The AI sales pipeline for WhatsApp</p>
+        <h1 class="h-display mt-5" data-reveal>Get more sales from the leads you <span class="text-hl">already have.</span></h1>
+        <p class="lead mt-6 max-w-xl" data-reveal>
+          Dartit <RotatingWord client:load words={['answers', 'qualifies', 'routes', 'tracks']} /> every lead from your ads on WhatsApp, in seconds. Only ready buyers reach your sales team, and you see which ad made each sale.
+        </p>
+        <div class="mt-8 flex flex-col gap-3 sm:flex-row" data-reveal>
+          <a href="/demo" class="btn-primary text-base">Book a demo <ArrowRight size={18} /></a>
+          <a href="#how" class="btn-ghost text-base">See how it works</a>
+        </div>
+        <ul class="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted" data-reveal>
+          <li class="flex items-center gap-2"><BadgeCheck size={16} class="text-primary" /> Official WhatsApp Business Platform</li>
+          <li class="flex items-center gap-2"><Clock size={16} class="text-primary" /> Replies in seconds, 24/7</li>
+          <li class="flex items-center gap-2"><ShieldCheck size={16} class="text-primary" /> Your data stays yours</li>
+        </ul>
+      </div>
+      <div class="relative px-4 sm:px-10" data-reveal>
+        <HeroChat client:load />
+      </div>
+    </div>
+  </section>
+
+  <!-- INTEGRATIONS MARQUEE -->
+  <section class="border-y border-line bg-surface/50 py-6" aria-label="Works with">
+    <div class="marquee relative overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_10%,black_90%,transparent)]">
+      <div class="marquee-track flex w-max gap-3">
+        {[...INTEGRATIONS, ...INTEGRATIONS].map((x) => (
+          <span class="flex shrink-0 items-center gap-2 rounded-full border-2 border-line bg-surface px-4 py-2 text-sm font-semibold text-text">
+            <span class="h-1.5 w-1.5 rounded-full bg-primary"></span>{x}
+          </span>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 01 PROBLEM -->
+  <section class="container-x py-24 sm:py-32">
+    <SectionHead num="01" eyebrow="The lead response gap" title="Leads come in." hl="Sales don’t." lead="Leads message at night, on weekends and during your busiest hours. Hot buyers wait in the same queue as people who only ask the price. And nobody can tell you which ad brought the buyers." />
+    <div class="mt-12" data-reveal><ReplyGap client:visible /></div>
+    <div class="mt-6 grid gap-4 md:grid-cols-3">
+      {[
+        { i: MoonStar, t: 'Late replies lose leads', d: 'Firms that reply within an hour are nearly 7 times as likely to qualify the lead as those that reply an hour later.', s: 'Harvard Business Review, 2011' },
+        { i: UsersRound, t: 'Your team chases the wrong people', d: 'Hours go to price-checkers while serious buyers wait, go cold or buy elsewhere.' },
+        { i: XCircle, t: 'You can’t see what works', d: 'Ads report clicks and leads. Nobody connects them to real sales, so budget goes to the wrong ads.' },
+      ].map((c) => (
+        <div class="card p-6" data-reveal>
+          <span class="icon-box"><c.i size={20} /></span>
+          <h3 class="mt-5 text-lg font-bold">{c.t}</h3>
+          <p class="mt-2 text-[15px] leading-relaxed">{c.d}</p>
+          {c.s && <p class="mt-3 text-xs text-muted">Source: {c.s}</p>}
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- 02 DIFFERENCE -->
+  <section class="relative overflow-hidden bg-surface/40 py-24 sm:py-32">
+    <div class="container-x grid items-center gap-12 lg:grid-cols-2">
+      <SectionHead num="02" eyebrow="The difference" title="Not a chatbot." hl="A sales pipeline." lead="A normal chatbot ends the conversation. Dartit moves the lead toward a sale, and makes your team faster at closing it." />
+      <div data-reveal><ChatbotVsDartit client:visible /></div>
+    </div>
+  </section>
+
+  <!-- 03 HOW -->
+  <section id="how" class="container-x scroll-mt-20 py-24 sm:py-32">
+    <SectionHead num="03" eyebrow="The full loop" title="From the first message" hl="to the next buyer." lead="Every step stays connected, so nothing falls through and every sale teaches your ads." />
+    <div class="mt-10"><LoopSteps client:visible /></div>
+  </section>
+
+  <!-- 04 FILTER -->
+  <section id="product" class="scroll-mt-20 bg-surface/40 py-24 sm:py-32">
+    <div class="container-x grid items-center gap-14 lg:grid-cols-[1fr_1.2fr]">
+      <SectionHead num="04" eyebrow="Qualification before handoff" title="Many leads go in." hl="Only buyers reach your team." lead="Dartit answers everyone, checks need, budget and timing, and ranks each lead. Your salespeople spend their day on the people ready to buy." />
+      <div data-reveal><Funnel client:visible /></div>
+    </div>
+  </section>
+
+  <!-- 05 HANDOFF -->
+  <section class="container-x py-24 sm:py-32">
+    <div class="grid items-center gap-14 lg:grid-cols-2">
+      <div data-reveal>
+        <TiltCard client:visible>
+          <div class="p-6 sm:p-8">
+            <div class="flex items-center gap-3">
+              <span class="grid h-10 w-10 place-items-center rounded-xl bg-accent text-white"><BellRing size={20} /></span>
+              <div><p class="font-bold text-ink">New hot lead for you</p><p class="text-xs text-muted">On Maya’s WhatsApp · just now</p></div>
+            </div>
+            <div class="mt-6 rounded-2xl bg-surface-2 p-5">
+              <div class="flex items-center justify-between"><p class="text-lg font-bold text-ink">Sam Carter</p><span class="tag-hot">Hot</span></div>
+              <dl class="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+                <div><dt class="text-muted">Wants</dt><dd class="font-semibold text-ink">2 bed, to live in</dd></div>
+                <div><dt class="text-muted">Budget</dt><dd class="font-semibold text-ink">$350,000</dd></div>
+                <div><dt class="text-muted">Timing</dt><dd class="font-semibold text-ink">Within 3 months</dd></div>
+                <div><dt class="text-muted">Next step</dt><dd class="font-semibold text-ink">Visit Sat 11am</dd></div>
+                <div class="col-span-2"><dt class="text-muted">Came from</dt><dd class="font-semibold text-ink">Spring launch · video ad</dd></div>
+              </dl>
+            </div>
+            <div class="mt-5 grid grid-cols-3 gap-2 text-center text-xs font-semibold">
+              <span class="rounded-xl bg-primary py-2.5 text-on-primary">Open lead</span>
+              <span class="rounded-xl bg-surface-2 py-2.5 text-ink">Call</span>
+              <span class="rounded-xl bg-surface-2 py-2.5 text-ink">Chat</span>
+            </div>
+          </div>
+        </TiltCard>
+      </div>
+      <div>
+        <SectionHead num="05" eyebrow="The handoff" title="Your salesperson gets" hl="a brief, not a chat log." />
+        <ul class="mt-8 space-y-5">
+          {[
+            ['Alerts on their own WhatsApp', 'The right salesperson gets the brief in seconds. One tap opens the full chat, summary and history.'],
+            ['The AI steps back', 'When your team replies, the AI stops. One tap turns it back on.'],
+            ['One-tap outcomes', 'Visit booked, visited, sold with the amount, or lost with the reason. Dartit even suggests the stage from the chat.'],
+          ].map(([t, d]) => (
+            <li class="flex gap-4" data-reveal>
+              <span class="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary text-on-primary"><Check size={15} stroke-width={3} /></span>
+              <div><p class="font-bold text-ink">{t}</p><p class="mt-1 text-[15px] leading-relaxed">{d}</p></div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 SALES FLOOR -->
+  <section id="floor" class="scroll-mt-20 bg-surface/40 py-24 sm:py-32">
+    <div class="container-x">
+      <SectionHead num="06" eyebrow="The sales floor" title="No hot lead waits." hl="Ever." lead="Hot leads go to the next free salesperson automatically. A timer starts. If nobody picks up in 5 minutes, the manager hears about it." />
+      <div class="mt-12 grid gap-6 lg:grid-cols-[1fr_1.35fr]">
+        <div data-reveal><LeadQueue client:visible /></div>
+        <div data-reveal><Pipeline client:visible /></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 REVENUE -->
+  <section id="revenue" class="container-x scroll-mt-20 py-24 sm:py-32">
+    <SectionHead num="07" eyebrow="Revenue per ad" title="Know which ad" hl="actually made money." lead="Dartit links every sale to the ad, campaign and creative that brought it, and shows revenue and return on ad spend for each one." />
+    <div class="mt-12 grid items-start gap-6 lg:grid-cols-[1.35fr_1fr]">
+      <div data-reveal><RevenueByAd client:visible /></div>
+      <div data-reveal>
+        <MetaLoop />
+        <div class="card mt-6 p-6">
+          <p class="font-bold text-ink">Meta learns from real buyers</p>
+          <p class="mt-2 text-[15px] leading-relaxed">Dartit tells Meta which ad leads became buyers, through the official Conversions API. Your campaigns learn to find more buyers, not just more clicks.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08 ANALYSER -->
+  <section id="analyser" class="scroll-mt-20 bg-surface/40 py-24 sm:py-32">
+    <div class="container-x grid items-center gap-12 lg:grid-cols-[1fr_1.2fr]">
+      <SectionHead num="08" eyebrow="The Analyser" title="Ask your sales data" hl="anything." lead="Plain-English answers and suggestions for sales and marketing: which sources bring buyers, who to call first, and where leads drop off." />
+      <div data-reveal><Analyser client:visible /></div>
+    </div>
+  </section>
+
+  <!-- FEATURES BENTO -->
+  <section class="container-x py-24 sm:py-32">
+    <SectionHead eyebrow="Everything else" title="Built for the way" hl="sales teams work." center />
+    <div class="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {features.map((f, i) => (
+        <div class={`card group relative overflow-hidden p-6 transition hover:-translate-y-1 hover:border-primary/60 `} data-reveal>
+          <span class="icon-box transition group-hover:bg-primary group-hover:text-on-primary"><f.icon size={20} /></span>
+          <h3 class="mt-5 text-lg font-bold">{f.t}</h3>
+          <p class="mt-2 text-[15px] leading-relaxed">{f.d}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- 09 INDUSTRIES -->
+  <section class="bg-surface/40 py-24 sm:py-32">
+    <div class="container-x">
+      <SectionHead num="09" eyebrow="Flexible by industry" title="Built for" hl="how you sell." lead="Real estate, clinics, fitness, education and services. Dartit learns your products, prices and the way your team sells." />
+      <div class="mt-12" data-reveal><Industries client:visible /></div>
+    </div>
+  </section>
+
+  <!-- 10 VALUE -->
+  <section class="container-x py-24 sm:py-32">
+    <SectionHead num="10" eyebrow="What it’s worth" title="More sales from" hl="the same ad spend." lead="Move the sliders to your numbers." />
+    <div class="mt-12" data-reveal><ValueCalculator client:visible /></div>
+  </section>
+
+  <!-- PRICING PREVIEW -->
+  <section class="bg-surface/40 py-24 sm:py-32">
+    <div class="container-x">
+      <SectionHead eyebrow="Plans" title="Start where you are." hl="Grow from there." center lead="Every plan qualifies every lead. Pricing depends on your lead volume and team size." />
+      <div class="mt-14 grid gap-5 lg:grid-cols-3">
+        {PLANS.map((p) => (
+          <div class={`card relative flex flex-col p-7 ${p.popular ? 'border-primary' : ''}`} data-reveal>
+            {p.popular && <span class="absolute -top-3 left-7 rounded-full bg-accent px-3 py-1 text-xs font-bold text-white">Most popular</span>}
+            <p class="text-2xl font-black text-ink">{p.name}</p>
+            <p class="mt-1 text-sm font-semibold text-primary">{p.tag}</p>
+            <ul class="mt-6 flex-1 space-y-2.5">
+              {p.features.slice(0, 5).map((f) => <li class="flex gap-2.5 text-[15px]"><Check size={18} class="mt-0.5 shrink-0 text-primary" />{f}</li>)}
+            </ul>
+            <a href="/pricing" class={`mt-7 ${p.popular ? 'btn-primary' : 'btn-ghost'}`}>See plan details</a>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- AGENCIES -->
+  <section class="container-x py-24 sm:py-32">
+    <div class="card dot-grid relative overflow-hidden p-8 sm:p-12" data-reveal>
+      <TargetRings class="absolute -right-40 -bottom-40" size={520} />
+      <div class="relative grid items-center gap-10 lg:grid-cols-[1.3fr_1fr]">
+        <div>
+          <p class="eyebrow"><Layers size={16} /> For marketing agencies</p>
+          <h2 class="h-section mt-4">Prove your ads make money. <span class="text-hl">For every client.</span></h2>
+          <p class="lead mt-5">Give each client a white-label workspace, see all of them in one dashboard, and show real revenue per campaign in every report.</p>
+        </div>
+        <div class="flex flex-col gap-3 lg:items-end">
+          <a href="/agencies" class="btn-primary">Partner with Dartit <ArrowRight size={18} /></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="bg-surface/40 py-24 sm:py-32">
+    <div class="container-x grid gap-12 lg:grid-cols-[1fr_1.6fr]">
+      <SectionHead eyebrow="Questions" title="Good questions," hl="straight answers." />
+      <div data-reveal><FAQ client:visible items={FAQ_HOME} /></div>
+    </div>
+  </section>
+
+  <!-- FINAL CTA -->
+  <section class="container-x py-24 sm:py-32">
+    <div class="relative overflow-hidden rounded-[28px] bg-primary px-6 py-16 text-center text-on-primary sm:px-12 sm:py-24" data-reveal>
+      <TargetRings class="absolute -left-48 -top-48 opacity-60" size={600} />
+      <h2 class="relative text-4xl font-black text-on-primary sm:text-6xl">Ready to stop chasing leads?</h2>
+      <p class="relative mt-4 text-5xl font-black text-on-primary sm:text-7xl">Just Dartit.</p>
+      <p class="relative mx-auto mt-6 max-w-xl text-lg opacity-85">Start with a pilot on your own WhatsApp number. See the results in your own numbers.</p>
+      <a href="/demo" class="relative mt-10 inline-flex items-center gap-2 rounded-full bg-bg px-7 py-4 text-base font-bold text-ink transition hover:scale-[1.03]">Book a demo <ArrowRight size={18} /></a>
+    </div>
+  </section>
+</Base>

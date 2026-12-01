@@ -42,7 +42,10 @@ const SETTING_KEYS = ['crmBaseUrl', 'telegramChatId', 'telegramOpsChatId', 'meta
   // K26: leads included per month in the client's plan (Schedule A). Empty = count only, no alerts.
   'leadMonthlyLimit',
   // K31: months after a lead's last interaction before it is deleted (Schedule A; default 24).
-  'retentionMonths', 'retentionAllowSurgeUntil'];
+  'retentionMonths', 'retentionAllowSurgeUntil',
+  // K24: price questions get a WhatsApp catalog card ('on') when the number has a catalog connected,
+  // and the plan whose photo is the card's thumbnail (its content ID / retailer id; empty = Meta picks).
+  'whatsappCatalog', 'catalogThumbnail'];
 
 // Our lead status -> Zoho's standard Lead Status values. A client can override any of them (zohoStatusMap).
 const ZOHO_STATUS_MAP = {
@@ -142,6 +145,11 @@ function resolve(entry) {
     retentionAllowSurgeUntil: s.retentionAllowSurgeUntil || null,
     // K26: no default on purpose; it comes from the client's plan.
     leadMonthlyLimit: Number.isInteger(Number(s.leadMonthlyLimit)) && Number(s.leadMonthlyLimit) > 0 && !blank(s.leadMonthlyLimit) ? Number(s.leadMonthlyLimit) : null,
+    // K24: catalog card for price questions (src/services/deterministicRouter.js, whatsappService.sendText).
+    catalog: {
+      on: s.whatsappCatalog === 'on',
+      thumbnail: /^[A-Za-z0-9._-]{1,100}$/.test(String(s.catalogThumbnail || '')) ? String(s.catalogThumbnail) : ''
+    },
     zoho: {
       on: s.zohoSync === 'on' && Boolean(sec.zohoClientId && sec.zohoClientSecret && sec.zohoRefreshToken),
       accountsUrl: String(s.zohoAccountsUrl || 'https://accounts.zoho.com').replace(/\/+$/, ''),

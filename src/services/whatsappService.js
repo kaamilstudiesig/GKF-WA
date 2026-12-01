@@ -42,7 +42,7 @@ class WhatsAppService {
    * Optional extras: `buttons` (up to 3 reply buttons, titles up to 20 chars) and
    * `location` (a map pin sent right after the text).
    */
-  async sendText(waId, text, { buttons = [], location = null } = {}) {
+  async sendText(waId, text, { buttons = [], location = null, catalog = null } = {}) {
     if (!waId || !text) throw new Error('sendText needs a recipient and text');
     // Phone when we have it; otherwise Meta's business-scoped user ID (usernames).
     const target = identity.sendTarget(await leadRepository.findByWaId(waId), String(waId));
@@ -53,6 +53,40 @@ class WhatsAppService {
     const replyButtons = (buttons || []).slice(0, 3).map(b => ({
       type: 'reply', reply: { id: String(b.id).slice(0, 256), title: String(b.title).slice(0, 20) }
     }));
+
+    // K24: a catalog card ("View catalog") instead of the plain text, then the follow-up question with
+    // the buttons. If Meta refuses the card (no catalog connected, products hidden), the plain text
+    // goes out instead. Network errors and 5xx still throw, so the worker retries the whole reply.
+    if (catalog?.body && catalog.body.length <= 1024) {
+      const card = { ...base, type: 'interactive', interactive: {
+        type: 'catalog_message', body: { text: catalog.body },
+        action: { name: 'catalog_message', ...(catalog.thumbnail ? { parameters: { thumbnail_product_retailer_id: catalog.thumbnail } } : {}) }
+      } };
+      let cardId = null;
+      try {
+        cardId = await this.deliver(card, to);
+      } catch (err) {
+        const status = err.response?.status;
+        if (!status || status === 429 || status >= 500) throw err;
+        logger.warn('Catalog card refused; sending the plain text instead', { error: err.response?.data?.error?.message || err.message });
+      }
+      if (cardId) {
+        await leadRepository.saveMessage({ messageId: cardId, waId, direction: 'out', text: `[Catalog] ${catalog.body}` });
+        if (catalog.followUp) {
+          try {
+            const followPayload = replyButtons.length && catalog.followUp.length <= 1024
+              ? { ...base, type: 'interactive', interactive: { type: 'button', body: { text: catalog.followUp }, action: { buttons: replyButtons } } }
+              : { ...base, type: 'text', text: { preview_url: false, body: catalog.followUp } };
+            const followId = await this.deliver(followPayload, to);
+            await leadRepository.saveMessage({ messageId: followId, waId, direction: 'out', text: catalog.followUp });
+          } catch (err) {
+            // The card (with the prices) already went out; resending it would duplicate it.
+            logger.warn('Could not send the follow-up after the catalog card', { error: err.response?.data?.error?.message || err.message });
+          }
+        }
+        return cardId;
+      }
+    }
     const payload = replyButtons.length && text.length <= 1024
       ? { ...base, type: 'interactive', interactive: { type: 'button', body: { text }, action: { buttons: replyButtons } } }
       : { ...base, type: 'text', text: { preview_url: false, body: text } };

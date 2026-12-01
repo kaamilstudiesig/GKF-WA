@@ -224,6 +224,17 @@ Never put the shared address on a host that also serves the bot (`wa.*` or the `
 - Set a client's monthly limit from its plan (Schedule A): a JSON file `{ "settings": { "leadMonthlyLimit": 500 } }`, then `npm run tenant -- set <slug> file.json`. With a limit, the staff Telegram group (and our ops group, if different) gets one alert at 80% and one at 100% each month. Without one, the meter only counts.
 - Month end: `heroku run -a gkf-wa "npm run usage -- --month 2026-11"` prints every client's leads, limit and overage (`--month` is required). If no staff Telegram group is set when a level is reached, the alert waits and goes out with the next new lead after the group is added. A late message from last month counts in that month but never sends an alert. A person whose phone is hidden at first and shared later in the same month may count twice; check by hand if a client disputes.
 
+## Price catalog card (K24)
+
+- When a lead asks for prices, the bot can send a WhatsApp catalog card ("View catalog", with a product photo) followed by the usual question and buttons, instead of one text message.
+- Before turning it on, set up the catalog in Meta:
+  1. Commerce Manager has the plans as products, with prices that match Business settings.
+  2. WhatsApp Manager → Account tools → Catalogue has the catalog connected to the number.
+  3. "Show catalogue icon in chat header" is on, and "Add to basket" is off.
+- Turn it on with a JSON file `{ "settings": { "whatsappCatalog": "on", "catalogThumbnail": "<content ID of the plan for the photo>" } }`, then `npm run tenant -- set <slug> file.json`. `catalogThumbnail` is optional; Meta picks a product when it is empty. Use `"whatsappCatalog": ""` to turn it off.
+- If Meta refuses the card (catalog disconnected, products hidden), the plain text with buttons goes out instead, and a warning appears in the logs. Network errors and Meta 5xx are retried as usual.
+- The card shows only the plans that WhatsApp shows in the catalog. If plans are missing in the WhatsApp app, fix them in Commerce Manager first.
+
 ## Service levels: uptime and reply time (K27, Annexure B)
 
 **Reply time** is measured in the app: each automatic reply, from when we received the lead's last message to when WhatsApp accepted our reply. Staff replies, templates and staff alerts don't count. A reply that fails for good is recorded as a miss. If the dyno stops in the instant between sending and recording, that one reply is not counted. The owner sees this month's figure at the top of Reports. For every client: `heroku run -a gkf-wa "npm run service-levels -- --month 2026-11"` (target: 95% within 30 s). Rows are kept 13 months.

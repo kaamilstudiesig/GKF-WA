@@ -121,7 +121,7 @@ Rules:
 | **Marketing Messages API** (was MM Lite, GA Feb 2026) | Win-back templates with Meta-optimised delivery and conversion metrics. Not with coexistence. ([Meta](https://developers.facebook.com/documentation/business-messaging/whatsapp/marketing-messages/overview)) | Later |
 | **WhatsApp Flows** | In-chat forms: trial slot picker, goal quiz → structured data, fewer AI calls | To build |
 | **Calling API** | Sales calls the lead over WhatsApp from the CRM after the lead grants permission (1 permission request per 24h, 2 per week; call within 72h). India listed as supported by third parties; confirm. ([Meta: calling pricing](https://developers.facebook.com/documentation/business-messaging/whatsapp/calling/pricing/), [Infobip](https://support.infobip.com/docs/whatsapp/whatsapp-business-calling/business-initiated-calling)) | Later |
-| **Catalog + product messages** | Plan cards in chat | Catalog created for GKF (4 plans) |
+| **Catalog + product messages** | Plan cards in chat | Catalog connected to GKF's number (4 plans, catalog icon on, basket off). Price questions send a catalog card when `whatsappCatalog` is on ([OPERATIONS.md](OPERATIONS.md#price-catalog-card-k24)); product lists and real-estate units still to build |
 | **Interactive buttons / location** | Tap-to-answer, map pin | Live on GKF |
 
 ## 8. Checklist before onboarding client #2

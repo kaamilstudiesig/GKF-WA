@@ -1,6 +1,7 @@
 const gymConfig = require('../config/gymConfig');
 const env = require('../config/env');
 const logger = require('../utils/logger');
+const registry = require('../tenancy/registry');
 
 /**
  * Fixed answers for common questions, so they cost nothing and arrive instantly.
@@ -94,10 +95,16 @@ const T = {
     hi: (loc, park, w) => `Hum yahan hain: ${loc}. ${park}.\n\n${cap(w.visit.hi)} ke liye aana ho toh bas din bata do, ${w.staff.hi} confirm kar ${w.staff.hiWill}.`,
     kn: (loc, park, w) => `ನಮ್ಮ ವಿಳಾಸ: ${loc}. ${park}.\n\n${w.visit.kn}‌ಗೆ ಬರಬೇಕಾದರೆ ದಿನ ತಿಳಿಸಿ, ${w.staff.kn} ಖಚಿತಪಡಿಸುತ್ತಾರೆ.`
   },
-  prices: {
-    en: (g, list, w) => `${g} ${w.plans.en}:\n${list}\n\n${w.pricesAsk.en}`,
-    hi: (g, list, w) => `${g} ke ${w.plans.hi}:\n${list}\n\n${w.pricesAsk.hi}`,
-    kn: (g, list, w) => `${g} ${w.plans.kn}:\n${list}\n\n${w.pricesAsk.kn}`
+  // The plan list; the question (w.pricesAsk) follows it, in the same message or after the catalog card.
+  pricesList: {
+    en: (g, list, w) => `${g} ${w.plans.en}:\n${list}`,
+    hi: (g, list, w) => `${g} ke ${w.plans.hi}:\n${list}`,
+    kn: (g, list, w) => `${g} ${w.plans.kn}:\n${list}`
+  },
+  catalogHint: {
+    en: 'Tap View catalog for the details.',
+    hi: 'Details ke liye View catalog tap karo.',
+    kn: 'ವಿವರಗಳಿಗೆ View catalog ಟ್ಯಾಪ್ ಮಾಡಿ.'
   },
   deletion: {
     en: () => "Got it. We'll delete your details and chat history within 30 days and confirm here when it's done.",
@@ -210,10 +217,16 @@ class DeterministicRouter {
 
     if (has(clean, ROUTES.prices) && !has(clean, ROUTES.negotiation)) {
       const list = cfg.pricingTiers.map(t => `• ${t.name}: ${t.price}`).join('\n');
+      const head = T.pricesList[lang](g, list, w);
+      const ask = w.pricesAsk[lang];
+      // K24: with a catalog connected, the plans go out as a catalog card and the question follows
+      // with the buttons. replyText stays the plain version: it is the fallback if the card fails.
+      const catalogCfg = registry.config()?.catalog;
       return hit('prices', {
-        replyText: T.prices[lang](g, list, w),
+        replyText: `${head}\n\n${ask}`,
         updates: { interest: 'membership_pricing', status: 'qualified' },
-        buttons: [B.trial, B.coach]
+        buttons: [B.trial, B.coach],
+        ...(catalogCfg?.on ? { catalog: { body: `${head}\n\n${T.catalogHint[lang]}`, followUp: ask, thumbnail: catalogCfg.thumbnail } } : {})
       });
     }
 

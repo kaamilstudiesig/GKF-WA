@@ -88,9 +88,72 @@ test('a 5xx on the card is retried, not swapped for text', async () => {
   assert.ok(card, 'the card went out on retry');
 });
 
-test('a bad thumbnail value is ignored', () => {
-  const cfg = registry.config(1);
-  assert.strictEqual(typeof cfg.catalog.on, 'boolean');
-  return setCatalog({ whatsappCatalog: 'on', catalogThumbnail: 'bad id with spaces' })
-    .then(() => assert.strictEqual(registry.config(1).catalog.thumbnail, ''));
+test('a valid thumbnail is kept; a bad one is ignored', async () => {
+  await setCatalog({ whatsappCatalog: 'on', catalogThumbnail: 'gkf-6month' });
+  assert.strictEqual(registry.config(1).catalog.thumbnail, 'gkf-6month');
+  assert.strictEqual(registry.config(1).catalog.on, true);
+  await setCatalog({ whatsappCatalog: 'on', catalogThumbnail: 'bad id with spaces' });
+  assert.strictEqual(registry.config(1).catalog.thumbnail, '');
+});
+
+test('a 401 on the card is not hidden by a text fallback', async () => {
+  await setCatalog({ whatsappCatalog: 'on' });
+  whatsappService.transport = async p => {
+    if (p.status === 'read') return {};
+    if (p.interactive?.type === 'catalog_message') throw httpError(401);
+    sent.push(p);
+    return { messages: [{ id: 'wamid.x' }] };
+  };
+  await converse(LEAD, 'prices');
+  assert.strictEqual(replies().length, 0);
+  const out = await tenancy.run(1, () => db.one('SELECT status FROM outbound_messages WHERE wa_id = $1 ORDER BY id DESC LIMIT 1', [LEAD]));
+  assert.strictEqual(out.status, 'failed');
+});
+
+test('the follow-up is retried in place; if it never goes out, the card is not sent again', async () => {
+  await setCatalog({ whatsappCatalog: 'on' });
+  whatsappService.retryDelayMs = 0;
+  let followTries = 0;
+  whatsappService.transport = async p => {
+    if (p.status === 'read') return {};
+    if (p.interactive?.type === 'button') { followTries++; throw httpError(503); }
+    sent.push(p);
+    return { messages: [{ id: `wamid.k${sent.length}` }] };
+  };
+  try {
+    await converse(LEAD, 'prices');
+  } finally {
+    whatsappService.retryDelayMs = 1000;
+  }
+  assert.strictEqual(followTries, 3);
+  assert.strictEqual(replies().filter(p => p.interactive?.type === 'catalog_message').length, 1);
+  const out = await tenancy.run(1, () => db.one('SELECT status FROM outbound_messages WHERE wa_id = $1 ORDER BY id DESC LIMIT 1', [LEAD]));
+  assert.strictEqual(out.status, 'sent');
+});
+
+test('the follow-up succeeds on a retry', async () => {
+  await setCatalog({ whatsappCatalog: 'on' });
+  whatsappService.retryDelayMs = 0;
+  let followTries = 0;
+  whatsappService.transport = async p => {
+    if (p.status === 'read') return {};
+    if (p.interactive?.type === 'button' && followTries++ === 0) throw httpError(503);
+    sent.push(p);
+    return { messages: [{ id: `wamid.s${sent.length}` }] };
+  };
+  try {
+    await converse(LEAD, 'prices');
+  } finally {
+    whatsappService.retryDelayMs = 1000;
+  }
+  assert.deepStrictEqual(replies().map(p => p.interactive.type), ['catalog_message', 'button']);
+});
+
+test('a card body over 1024 characters skips the card and sends text', async () => {
+  await converse(LEAD, 'hi');
+  sent = [];
+  await tenancy.run(1, () => whatsappService.sendText(LEAD, 'Plain prices', { catalog: { body: 'x'.repeat(1025), followUp: 'Goal?' } }));
+  assert.strictEqual(sent.length, 1);
+  assert.strictEqual(sent[0].type, 'text');
+  assert.strictEqual(sent[0].text.body, 'Plain prices');
 });

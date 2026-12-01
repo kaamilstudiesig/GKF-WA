@@ -232,7 +232,8 @@ Never put the shared address on a host that also serves the bot (`wa.*` or the `
   2. WhatsApp Manager → Account tools → Catalogue has the catalog connected to the number.
   3. "Show catalogue icon in chat header" is on, and "Add to basket" is off.
 - Turn it on with a JSON file `{ "settings": { "whatsappCatalog": "on", "catalogThumbnail": "<content ID of the plan for the photo>" } }`, then `npm run tenant -- set <slug> file.json`. `catalogThumbnail` is optional; Meta picks a product when it is empty. Use `"whatsappCatalog": ""` to turn it off.
-- If Meta refuses the card (catalog disconnected, products hidden), the plain text with buttons goes out instead, and a warning appears in the logs. Network errors and Meta 5xx are retried as usual.
+- If Meta refuses the card with a 400 or 404 (catalog disconnected, products hidden), the plain text with buttons goes out instead, and a warning with Meta's error code appears in the logs. Other errors behave as for any reply: network errors, 429 and 5xx are retried, and 401/403 fail and alert ops.
+- After the card has gone out, the follow-up question is tried 3 times. If it still fails, it is logged and the card is not sent again.
 - The card shows only the plans that WhatsApp shows in the catalog. If plans are missing in the WhatsApp app, fix them in Commerce Manager first.
 
 ## Service levels: uptime and reply time (K27, Annexure B)

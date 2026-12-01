@@ -17,6 +17,7 @@ const creds = () => (registry.config() || { whatsapp: {} }).whatsapp;
 class WhatsAppService {
   constructor() {
     this.transport = null; // tests replace this to fake Meta responses
+    this.retryDelayMs = 1000; // pause before retrying a follow-up in place (tests set 0)
   }
 
   get live() {
@@ -55,34 +56,34 @@ class WhatsAppService {
     }));
 
     // K24: a catalog card ("View catalog") instead of the plain text, then the follow-up question with
-    // the buttons. If Meta refuses the card (no catalog connected, products hidden), the plain text
-    // goes out instead. Network errors and 5xx still throw, so the worker retries the whole reply.
+    // the buttons. If Meta refuses the card as a bad request (400/404: no catalog connected, products
+    // hidden), the plain text goes out instead. Anything else (network, 429, 5xx, 401/403 token
+    // problems) throws as before: the worker retries the whole reply or alerts ops.
     if (catalog?.body && catalog.body.length <= 1024) {
       const card = { ...base, type: 'interactive', interactive: {
         type: 'catalog_message', body: { text: catalog.body },
         action: { name: 'catalog_message', ...(catalog.thumbnail ? { parameters: { thumbnail_product_retailer_id: catalog.thumbnail } } : {}) }
       } };
+      let cardSent = false;
       let cardId = null;
       try {
         cardId = await this.deliver(card, to);
+        cardSent = true;
       } catch (err) {
         const status = err.response?.status;
-        if (!status || status === 429 || status >= 500) throw err;
-        logger.warn('Catalog card refused; sending the plain text instead', { error: err.response?.data?.error?.message || err.message });
+        if (status !== 400 && status !== 404) throw err;
+        const e = err.response?.data?.error || {};
+        logger.warn('Catalog card refused; sending the plain text instead', { status, code: e.code, subcode: e.error_subcode, error: e.message || err.message });
       }
-      if (cardId) {
-        await leadRepository.saveMessage({ messageId: cardId, waId, direction: 'out', text: `[Catalog] ${catalog.body}` });
+      if (cardSent) {
+        // From here on nothing may throw: the card has arrived, and a worker retry would send it twice.
+        await this.saveQuietly({ messageId: cardId, waId, direction: 'out', text: `[Catalog] ${catalog.body}` });
         if (catalog.followUp) {
-          try {
-            const followPayload = replyButtons.length && catalog.followUp.length <= 1024
-              ? { ...base, type: 'interactive', interactive: { type: 'button', body: { text: catalog.followUp }, action: { buttons: replyButtons } } }
-              : { ...base, type: 'text', text: { preview_url: false, body: catalog.followUp } };
-            const followId = await this.deliver(followPayload, to);
-            await leadRepository.saveMessage({ messageId: followId, waId, direction: 'out', text: catalog.followUp });
-          } catch (err) {
-            // The card (with the prices) already went out; resending it would duplicate it.
-            logger.warn('Could not send the follow-up after the catalog card', { error: err.response?.data?.error?.message || err.message });
-          }
+          const followPayload = replyButtons.length && catalog.followUp.length <= 1024
+            ? { ...base, type: 'interactive', interactive: { type: 'button', body: { text: catalog.followUp }, action: { buttons: replyButtons } } }
+            : { ...base, type: 'text', text: { preview_url: false, body: catalog.followUp } };
+          const followId = await this.deliverWithRetry(followPayload, to);
+          if (followId !== undefined) await this.saveQuietly({ messageId: followId, waId, direction: 'out', text: catalog.followUp });
         }
         return cardId;
       }
@@ -123,6 +124,36 @@ class WhatsAppService {
       messaging_product: 'whatsapp', recipient_type: 'individual', to: String(phone), type: 'template',
       template: { name: tpl.name, language: { code: tpl.language || 'en' }, components }
     }, String(phone));
+  }
+
+  /** Saves a sent message to the conversation; a database error is logged, never thrown (K24 card path). */
+  async saveQuietly(message) {
+    try {
+      await leadRepository.saveMessage(message);
+    } catch (err) {
+      logger.error('Sent message not saved to the conversation', { error: err.message });
+    }
+  }
+
+  /**
+   * Sends a payload, retrying network errors, 429 and 5xx in place (3 tries, short pauses).
+   * Returns the message id, or undefined if it never went out (logged, not thrown).
+   */
+  async deliverWithRetry(payload, to, tries = 3) {
+    for (let i = 1; i <= tries; i++) {
+      try {
+        return await this.deliver(payload, to);
+      } catch (err) {
+        const status = err.response?.status;
+        const retryable = !status || status === 429 || status >= 500;
+        if (!retryable || i === tries) {
+          logger.warn('Could not send the follow-up after the catalog card', { status, error: err.response?.data?.error?.message || err.message });
+          return undefined;
+        }
+        await new Promise(r => setTimeout(r, this.retryDelayMs * i));
+      }
+    }
+    return undefined;
   }
 
   async deliver(payload, to) {

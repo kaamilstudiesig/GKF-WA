@@ -8,6 +8,8 @@ Context for Claude Code (and humans) working in this repo.
 
 Read before larger changes: `docs/ARCHITECTURE.md`, `docs/PRODUCT_PLAN.md`, `docs/META_PLATFORM.md`, `docs/TEAM.md` (owners and task IDs).
 
+Brand (name, logo, colours, voice): `docs/brand/` (start with `docs/brand/README.md` and `DESIGN.md`). Use it for anything client-facing.
+
 ## Commands
 
 - `npm ci`: install

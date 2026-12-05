@@ -21,16 +21,11 @@ const { captureException } = require('../utils/sentry');
 const optOut = require('../services/optOut');
 const leadUsage = require('../services/leadUsage');
 const optOutList = require('../services/optOutList');
+const nonText = require('../services/nonTextMessages');
 
 /** Text the lead actually sent, including taps on buttons and list items. */
 /** A photo, video or document caption, or ''. */
 const captionOf = msg => String(msg?.image?.caption || msg?.video?.caption || msg?.document?.caption || '').trim();
-
-/**
- * Meta delivers some messages with no content (type "unsupported": view-once media, polls,
- * newer WhatsApp features). We can't see them, so the reply says so instead of "received".
- */
-const UNSUPPORTED_REPLY = "Sorry, that message didn't come through on our side. Please type it here or send it as a normal photo.";
 
 function textOf(msg) {
   switch (msg.type) {
@@ -114,10 +109,17 @@ async function processEvent(event) {
     }
 
     const text = textOf(msg);
+    // A reaction (👍 on our message) is saved but never answered, and never opts a lead back in.
+    // A removed reaction (no emoji) is not saved at all.
+    if (nonText.isReaction(msg)) {
+      if (!alreadySaved && msg.reaction?.emoji) await leadRepository.saveMessage({ messageId: msg.id, waId, direction: 'in', timestamp, text: nonText.label(msg) });
+      await eventRepository.complete(event.id);
+      return;
+    }
     if (!alreadySaved) {
       await leadRepository.saveMessage({
         messageId: msg.id, waId, direction: 'in', timestamp,
-        text: text !== null ? text : `[${String(msg.type || 'unknown').toUpperCase()} message]${captionOf(msg) ? ` ${captionOf(msg)}` : ''}`
+        text: text !== null ? text : nonText.label(msg, captionOf(msg))
       });
       // K26: every contact counts towards this month's leads (once per person), STOP included.
       await leadUsage.record(lead, { channel: 'whatsapp', at: new Date(timestamp) });
@@ -158,14 +160,15 @@ async function processEvent(event) {
       // Staff are handling this lead (or it hit the daily cap): record the message, don't answer.
       whatsappService.markReadWithTyping(msg.id, { typing: false });
       if (guard.paused) {
-        notifyService.notifyLeadMessage({ waId, text: text ?? `[${msg.type} message]` });
-        staffAlerts.alert({ waId, event: 'lead_message', details: text ?? `[${msg.type} message]` });
+        notifyService.notifyLeadMessage({ waId, text: text ?? nonText.label(msg, captionOf(msg)) });
+        staffAlerts.alert({ waId, event: 'lead_message', details: text ?? nonText.label(msg, captionOf(msg)) });
       }
       logger.info('Bot stayed quiet', { wa_id: waId, reason: guard.paused ? 'staff_handling' : 'daily_cap' });
       await eventRepository.complete(event.id);
       return;
     }
-    whatsappService.markReadWithTyping(msg.id); // fire and forget
+    // No "typing…" for a message the bot won't answer (a sticker mid-chat).
+    whatsappService.markReadWithTyping(msg.id, { typing: !(text === null && nonText.decide(msg, lead).silent) }); // fire and forget
 
     let reply;
     if (guard.capReached) {
@@ -174,10 +177,20 @@ async function processEvent(event) {
     } else {
       // K33: a photo or document caption with a health question goes to staff like typed text.
       const captionHealth = text === null && gymConfig.profile.healthRelated && aiPolicy.checkHealthQuestion(captionOf(msg)).isHealthQuestion;
-      reply = text !== null && text.trim()
-        ? await decideReply(lead, text, { burst: await leadRepository.unansweredInboundCount(waId) > 1 })
-        : captionHealth ? await decideReply(lead, captionOf(msg))
-          : { text: msg.type === 'unsupported' ? UNSUPPORTED_REPLY : gymConfig.fallbackMessages.nonTextMessage };
+      if (text !== null && text.trim()) {
+        reply = await decideReply(lead, text, { burst: await leadRepository.unansweredInboundCount(waId) > 1 });
+      } else if (captionHealth) {
+        reply = await decideReply(lead, captionOf(msg));
+      } else {
+        // Stickers, location pins, contact cards, photos, unsupported messages: fixed replies, no AI.
+        const handled = nonText.decide(msg, lead);
+        if (handled.silent) {
+          await eventRepository.complete(event.id);
+          return;
+        }
+        if (handled.updates) await applyLeadUpdates(lead, handled.updates);
+        reply = handled.routeText ? await decideReply(lead, handled.routeText) : { text: handled.text, location: handled.location };
+      }
     }
 
     const metadata = { in_reply_to: msg.id };
@@ -205,4 +218,3 @@ module.exports = webhookWorker;
 module.exports.processEvent = processEvent;
 module.exports.textOf = textOf;
 module.exports.decideReply = decideReply;
-module.exports.UNSUPPORTED_REPLY = UNSUPPORTED_REPLY;

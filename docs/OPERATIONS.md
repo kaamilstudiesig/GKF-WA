@@ -305,9 +305,13 @@ Per-message failures (for example the 24h window closed for one lead) are logged
 2. `ai_usage` rows with `success = false` and their `error_type`.
 3. Monthly budget reached (`AI_MONTHLY_TOKEN_BUDGET`, `AI_MONTHLY_REQUEST_BUDGET`).
 
-**CRM shows "[UNSUPPORTED message]"**
-- Meta sent the message with no content (`type: unsupported`, error 131051): usually view-once media, a poll, an event or a newer WhatsApp feature. It can't be recovered from our side.
-- The bot replies that the message didn't come through and asks the lead to type it or send a normal photo. Staff can follow up from the CRM chat within 24 hours.
+**Messages without typed text** (`src/services/nonTextMessages.js`, fixed replies, no AI)
+- Reaction (👍 on our message): saved as "[Reaction 👍]", no reply, and it never opts a lead back in after STOP.
+- Sticker: the welcome menu if it's the lead's first message, otherwise no reply.
+- Location pin: "You're about X km from us", the address and our map pin (distance only when the business profile has a map pin).
+- Contact card: saved with the name and number, a thank-you reply, and a staff hand-off (possible referral). We never message the shared contact.
+- Photo, video, voice note or document with no caption: the business's fallback reply and a staff hand-off. The CRM can't show the file itself.
+- "[Message WhatsApp couldn't show us]": Meta sent it with no content (`type: unsupported`, error 131051), usually view-once media, a poll or a newer WhatsApp feature. It can't be recovered. The bot asks the lead to type it or send a normal photo; staff can follow up from the CRM chat within 24 hours.
 
 **Database**
 - `heroku pg:info -a gkf-wa`. Backups are the daily encrypted file in Cloudflare R2 (setup step 9; the ops group gets "Backup OK" each day); `heroku pg:backups` fails on this database.

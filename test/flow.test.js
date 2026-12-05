@@ -51,7 +51,7 @@ describe('end-to-end conversation (offline AI)', () => {
   test('unsupported messages (no content from Meta) get an honest reply, not "received"', async () => {
     await converse('919822222230', null, { type: 'unsupported', extra: { unsupported: { type: 'unknown' }, errors: [{ code: 131051 }] } });
     const msgs = await chat('919822222230');
-    assert.strictEqual(msgs[0].text, '[UNSUPPORTED message]');
+    assert.strictEqual(msgs[0].text, "[Message WhatsApp couldn't show us]");
     assert.match(msgs[1].text, /didn't come through/);
     assert.doesNotMatch(msgs[1].text, /received/);
   });

@@ -12,7 +12,9 @@ const gymConfig = require('../config/gymConfig');
  */
 const UNSUPPORTED_REPLY = "Sorry, that message didn't come through on our side. Please type it here or send it as a normal photo.";
 
-const MEDIA = new Set(['image', 'video', 'audio', 'document']);
+/** A staff hand-off, unless one is already open (its reason, e.g. ready to book, must not be overwritten). */
+const flag = (lead, summary) => (lead.needs_human ? undefined : { needs_human: true, handoff_reason: 'other', summary });
+
 
 const firstContact = msg => (Array.isArray(msg?.contacts) ? msg.contacts[0] : null) || null;
 const contactName = c => String(c?.name?.formatted_name || c?.name?.first_name || '').trim().slice(0, 80);
@@ -30,6 +32,7 @@ function distanceKm(a, b) {
 /** How a non-text message is saved in the conversation (what staff see in the CRM). */
 function label(msg, caption = '') {
   switch (msg?.type) {
+    // Keep '[Reaction' and '[Sticker]' in step with SILENT_SQL in src/db/leadRepository.js.
     case 'reaction': return `[Reaction ${String(msg.reaction?.emoji || '').slice(0, 8)}]`.replace(' ]', ']');
     case 'sticker': return '[Sticker]';
     case 'location': {
@@ -66,30 +69,24 @@ function decide(msg, lead = {}) {
       // A sticker as the first message is a hello; later in a chat it needs no reply.
       return lead.last_outbound_message_at ? { silent: true } : { routeText: 'hi' };
     case 'location': {
-      const name = gymConfig.gymName;
-      const address = gymConfig.facility.location;
-      const pin = gymConfig.mapPin;
+      // Same pin as the "Location" reply: the business profile, else the GYM_LATITUDE/LONGITUDE env vars.
+      const pin = require('./deterministicRouter').gymLocation(gymConfig);
       const theirs = { latitude: Number(msg.location?.latitude), longitude: Number(msg.location?.longitude) };
       const km = pin && Number.isFinite(theirs.latitude) && Number.isFinite(theirs.longitude) ? distanceKm(theirs, pin) : null;
       const far = km === null ? '' : km < 1 ? "You're less than 1 km from us. " : `You're about ${km < 10 ? km.toFixed(1) : Math.round(km)} km from us. `;
       return {
-        text: `Thanks for the location! ${far}${name} is at ${address}. Here's our pin for directions.`.replace(/\s+/g, ' ').trim(),
-        location: pin ? { ...pin, name, address } : null
+        text: `Thanks for the location! ${far}${gymConfig.gymName} is at ${gymConfig.facility.location}.${pin ? " Here's our pin for directions." : ''}`.replace(/\s+/g, ' ').trim(),
+        location: pin
       };
     }
     case 'contacts':
       return {
         text: 'Thanks for sharing the contact! Our team will take a look.',
-        updates: { needs_human: true, handoff_reason: 'other', summary: 'Shared a contact card (possible referral). Details are in the conversation.' }
+        updates: flag(lead, 'Shared a contact card (possible referral). Details are in the conversation.')
       };
     default:
-      if (MEDIA.has(msg?.type)) {
-        return {
-          text: gymConfig.fallbackMessages.nonTextMessage,
-          updates: { needs_human: true, handoff_reason: 'other', summary: `Sent a ${msg.type === 'image' ? 'photo' : msg.type} (the CRM can't show it). Ask them about it if it matters.` }
-        };
-      }
-      return { text: gymConfig.fallbackMessages.nonTextMessage };
+      // A photo is flagged for staff (the CRM can't show it); other files get the reply only.
+      return { text: gymConfig.fallbackMessages.nonTextMessage, updates: msg?.type === 'image' ? flag(lead, "Sent a photo (the CRM can't show it). Ask them about it if it matters.") : undefined };
   }
 }
 

@@ -310,7 +310,8 @@ Per-message failures (for example the 24h window closed for one lead) are logged
 - Sticker: the welcome menu if it's the lead's first message, otherwise no reply.
 - Location pin: "You're about X km from us", the address and our map pin (distance only when the business profile has a map pin).
 - Contact card: saved with the name and number, a thank-you reply, and a staff hand-off (possible referral). We never message the shared contact.
-- Photo, video, voice note or document with no caption: the business's fallback reply and a staff hand-off. The CRM can't show the file itself.
+- Photo with no caption: the business's fallback reply and a staff hand-off (the CRM can't show the photo). Video, voice note or document: the fallback reply only.
+- A hand-off that is already open (e.g. ready to book) is never overwritten by these. Replies are in English only.
 - "[Message WhatsApp couldn't show us]": Meta sent it with no content (`type: unsupported`, error 131051), usually view-once media, a poll or a newer WhatsApp feature. It can't be recovered. The bot asks the lead to type it or send a normal photo; staff can follow up from the CRM chat within 24 hours.
 
 **Database**

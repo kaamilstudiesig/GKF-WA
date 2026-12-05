@@ -1,6 +1,9 @@
 const db = require('./index');
 const identity = require('../services/identity');
 
+/** Saved labels of messages the bot never answers (src/services/nonTextMessages.js): not "unanswered", never a burst. */
+const SILENT_SQL = "m.text NOT LIKE '[Reaction%' AND m.text <> '[Sticker]'";
+
 const WINDOW_MS = 24 * 60 * 60 * 1000;
 const UPDATABLE = ['display_name', 'status', 'interest', 'source', 'needs_human', 'handoff_reason', 'notes', 'metadata'];
 
@@ -118,8 +121,9 @@ const leadRepository = {
   /** Messages from the lead since our last reply (queued or sent). More than 1 means a burst. */
   /** K33: the texts of the lead's messages since our last reply (newest first, at most 10). */
   async unansweredInboundTexts(waId) {
+    // Reactions and mid-chat stickers get no reply, so they never make a burst.
     const rows = await db.many(`SELECT m.text FROM messages m
-      WHERE m.wa_id = $1 AND m.direction = 'in'
+      WHERE m.wa_id = $1 AND m.direction = 'in' AND ${SILENT_SQL}
         AND m.timestamp > GREATEST(
           COALESCE((SELECT MAX(created_at) FROM outbound_messages WHERE wa_id = $1), '-infinity'::timestamptz),
           COALESCE((SELECT MAX(timestamp) FROM messages WHERE wa_id = $1 AND direction = 'out'), '-infinity'::timestamptz))
@@ -129,7 +133,7 @@ const leadRepository = {
 
   async unansweredInboundCount(waId) {
     const row = await db.one(`SELECT COUNT(*)::int AS n FROM messages m
-      WHERE m.wa_id = $1 AND m.direction = 'in'
+      WHERE m.wa_id = $1 AND m.direction = 'in' AND ${SILENT_SQL}
         AND m.timestamp > GREATEST(
           COALESCE((SELECT MAX(created_at) FROM outbound_messages WHERE wa_id = $1), '-infinity'::timestamptz),
           COALESCE((SELECT MAX(timestamp) FROM messages WHERE wa_id = $1 AND direction = 'out'), '-infinity'::timestamptz))`, [waId]);

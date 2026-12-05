@@ -16,9 +16,16 @@ describe('Messages without typed text', () => {
   test('a reaction is saved but never answered', async () => {
     await converse('919833300001', 'hi');
     await converse('919833300001', null, { type: 'reaction', extra: { reaction: { message_id: 'wamid.x', emoji: '👍' } } });
-    const msgs = await chat('919833300001');
-    assert.strictEqual(msgs.at(-1).text, '[Reaction 👍]');
+    assert.ok((await chat('919833300001')).some(m => m.text === '[Reaction 👍]'));
     assert.strictEqual((await outbound('919833300001')).length, 1); // only the reply to "hi"
+  });
+
+  test('a reaction before a question does not turn it into a burst (fixed reply, no AI)', async () => {
+    await converse('919833300010', 'hi');
+    await converse('919833300010', null, { type: 'reaction', extra: { reaction: { message_id: 'wamid.x', emoji: '👍' } } });
+    await converse('919833300010', 'prices');
+    assert.strictEqual((await db.one(`SELECT COUNT(*)::int AS n FROM ai_usage`)).n, 0);
+    assert.strictEqual((await outbound('919833300010')).length, 2);
   });
 
   test('a removed reaction (no emoji) is not saved', async () => {
@@ -60,7 +67,7 @@ describe('Messages without typed text', () => {
     setPin(null, null);
     await converse('919833300007', null, { type: 'location', extra: { location: { latitude: 12.9, longitude: 77.6 } } });
     const [out] = await outbound('919833300007');
-    assert.doesNotMatch(out.text, /km/);
+    assert.doesNotMatch(out.text, /km|pin/);
     assert.ok(!out.metadata.location);
   });
 
@@ -76,6 +83,17 @@ describe('Messages without typed text', () => {
     await converse('919833300009', null, { type: 'image', extra: { image: { id: 'media1' } } });
     assert.match((await outbound('919833300009'))[0].text, /received your attachment/);
     assert.strictEqual((await lead('919833300009')).needs_human, true);
+  });
+
+  test('a photo does not overwrite an open hand-off', async () => {
+    await converse('919833300011', 'book a trial');
+    await converse('919833300011', null, { type: 'image', extra: { image: { id: 'media1' } } });
+    assert.strictEqual((await lead('919833300011')).handoff_reason, 'ready_to_book');
+  });
+
+  test('a document is not flagged for staff', async () => {
+    await converse('919833300012', null, { type: 'document', extra: { document: { id: 'doc1' } } });
+    assert.ok(!(await lead('919833300012')).needs_human);
   });
 
   test('distanceKm is roughly right', () => {

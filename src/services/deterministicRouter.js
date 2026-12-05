@@ -238,3 +238,4 @@ module.exports = new DeterministicRouter();
 module.exports.DeterministicRouter = DeterministicRouter;
 module.exports.detectLanguage = detectLanguage;
 module.exports.BUTTONS = BUTTONS;
+module.exports.gymLocation = gymLocation;

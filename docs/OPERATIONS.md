@@ -305,6 +305,10 @@ Per-message failures (for example the 24h window closed for one lead) are logged
 2. `ai_usage` rows with `success = false` and their `error_type`.
 3. Monthly budget reached (`AI_MONTHLY_TOKEN_BUDGET`, `AI_MONTHLY_REQUEST_BUDGET`).
 
+**CRM shows "[UNSUPPORTED message]"**
+- Meta sent the message with no content (`type: unsupported`, error 131051): usually view-once media, a poll, an event or a newer WhatsApp feature. It can't be recovered from our side.
+- The bot replies that the message didn't come through and asks the lead to type it or send a normal photo. Staff can follow up from the CRM chat within 24 hours.
+
 **Database**
 - `heroku pg:info -a gkf-wa`. Backups are the daily encrypted file in Cloudflare R2 (setup step 9; the ops group gets "Backup OK" each day); `heroku pg:backups` fails on this database.
 - `heroku pg:psql` can fail on networks that block port 5432; use `heroku run` with a small node script instead.

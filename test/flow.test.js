@@ -48,6 +48,14 @@ describe('end-to-end conversation (offline AI)', () => {
     assert.match(msgs[1].text, /received your attachment/);
   });
 
+  test('unsupported messages (no content from Meta) get an honest reply, not "received"', async () => {
+    await converse('919822222230', null, { type: 'unsupported', extra: { unsupported: { type: 'unknown' }, errors: [{ code: 131051 }] } });
+    const msgs = await chat('919822222230');
+    assert.strictEqual(msgs[0].text, '[UNSUPPORTED message]');
+    assert.match(msgs[1].text, /didn't come through/);
+    assert.doesNotMatch(msgs[1].text, /received/);
+  });
+
   test('button taps are treated as text', async () => {
     await converse('919822222205', null, { type: 'button', extra: { button: { text: 'Book free trial', payload: 'trial' } } });
     const msgs = await chat('919822222205');

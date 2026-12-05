@@ -26,6 +26,12 @@ const optOutList = require('../services/optOutList');
 /** A photo, video or document caption, or ''. */
 const captionOf = msg => String(msg?.image?.caption || msg?.video?.caption || msg?.document?.caption || '').trim();
 
+/**
+ * Meta delivers some messages with no content (type "unsupported": view-once media, polls,
+ * newer WhatsApp features). We can't see them, so the reply says so instead of "received".
+ */
+const UNSUPPORTED_REPLY = "Sorry, that message didn't come through on our side. Please type it here or send it as a normal photo.";
+
 function textOf(msg) {
   switch (msg.type) {
     case 'text': return msg.text?.body || '';
@@ -170,7 +176,8 @@ async function processEvent(event) {
       const captionHealth = text === null && gymConfig.profile.healthRelated && aiPolicy.checkHealthQuestion(captionOf(msg)).isHealthQuestion;
       reply = text !== null && text.trim()
         ? await decideReply(lead, text, { burst: await leadRepository.unansweredInboundCount(waId) > 1 })
-        : captionHealth ? await decideReply(lead, captionOf(msg)) : { text: gymConfig.fallbackMessages.nonTextMessage };
+        : captionHealth ? await decideReply(lead, captionOf(msg))
+          : { text: msg.type === 'unsupported' ? UNSUPPORTED_REPLY : gymConfig.fallbackMessages.nonTextMessage };
     }
 
     const metadata = { in_reply_to: msg.id };
@@ -198,3 +205,4 @@ module.exports = webhookWorker;
 module.exports.processEvent = processEvent;
 module.exports.textOf = textOf;
 module.exports.decideReply = decideReply;
+module.exports.UNSUPPORTED_REPLY = UNSUPPORTED_REPLY;
